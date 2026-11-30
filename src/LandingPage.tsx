@@ -54,6 +54,25 @@ const copy = {
 
 const workIcons = ['overview', 'sessions', 'engineering', 'diagnostics', 'robustness', 'generalization', 'ablations']
 
+const caseStudy = {
+  en: {
+    title: 'From benchmark results to a submission decision',
+    sections: [
+      ['The evaluation question', 'Could our conversational shopping agent find the right product as preferences changed, while running offline? As evaluation lead, I designed the baseline comparison, froze the candidate version and inputs, and traced errors across retrieval, reranking, and recommendation output.'],
+      ['What the benchmarks showed', 'On the official public benchmark, the frozen agent hit 200 of 200 sessions. The weak baseline hit 25. Technical Score rose from 0.1067 to 0.9543. On a separate team-built test of 480 sessions across 120 new products, the same official evaluator recorded 475 hits for our agent and 145 for the baseline.'],
+      ['What changed the decision', 'On the 480-session test, disabling the output gate produced two additional hits, but MRR fell from 0.900 to 0.704. We kept the gate in the submission configuration because it ranked the target higher. A separate language stress test exposed a remaining weakness: synonym rewrites removed all 25 hits on the original prompts.'],
+    ],
+  },
+  zh: {
+    title: '从评测结果到提交决策',
+    sections: [
+      ['我们要验证什么', '当用户在对话中改变偏好时，购物 Agent 能否在离线条件下找到目标商品？作为评测负责人，我设计了基线对照，冻结待测版本和输入，并沿召回、重排和推荐输出三个阶段追踪问题。'],
+      ['评测发现', '在官方公开集上，冻结版 Agent 命中 200/200 条会话，弱基线命中 25 条，Technical Score 从 0.1067 提升至 0.9543。在独立自建的新目标测试中，我们用同一官方评测器测试了 120 个新商品、480 条会话，冻结版命中 475 条，基线命中 145 条。'],
+      ['结果如何影响提交', '在 480 条新目标会话中，关闭输出门控多命中两条，但 MRR 从 0.900 降至 0.704。为了让目标商品排得更靠前，我们在提交配置中保留门控。独立的语言压力测试也揭示了短板：原表达命中的 25 条会话在同义改写后全部丢失。'],
+    ],
+  },
+}
+
 function Arrow() {
   return <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg>
 }
@@ -100,6 +119,13 @@ export function LandingPage({ onExplore }: { onExplore: () => void }) {
     <section className="landing-hero">
       <div className="hero-copy"><h1>{language === 'zh' ? <><span>Shopping Copilot</span><span>评测仪表盘</span></> : <>Shopping Copilot<br/>Evaluation Dashboard</>}</h1><p className="hero-meta">TikTok TechJam 2026 · Shopping Copilot</p><p className="hero-intro">{t.intro}</p></div>
       <ScoreCard language={language}/>
+    </section>
+
+    <section className="landing-role landing-section" aria-labelledby="case-study-title">
+      <div><h2 id="case-study-title">{caseStudy[language].title}</h2></div>
+      <div>{caseStudy[language].sections.map(([title, description]) => (
+        <article key={title}><h3>{title}</h3><p>{description}</p></article>
+      ))}</div>
     </section>
 
     <section className="landing-role landing-section">
