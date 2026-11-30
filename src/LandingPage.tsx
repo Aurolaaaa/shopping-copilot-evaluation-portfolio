@@ -54,6 +54,33 @@ const copy = {
 
 const workIcons = ['overview', 'sessions', 'engineering', 'diagnostics', 'robustness', 'generalization', 'ablations']
 
+const caseStudy = {
+  en: {
+    title: 'Shopping Copilot | From Evaluation Results to a Submission Decision',
+    sections: [
+      { title: "My role", description: "As the evaluation lead for Shopping Copilot, I designed the baseline comparisons and ablation tests, froze the agent version and evaluation inputs, and traced failures through candidate retrieval, reranking, and recommendation output to understand why target products were missing or appeared too late." },
+      { title: "What the evaluations showed", description: "On the official public set of 200 conversations, the frozen agent hit **200/200**, compared with **25/200** for the official weak baseline. Technical Score rose **from 0.1067 to 0.9543**. To test performance on new products, I ran the same official evaluator on a team-built set of 480 conversations covering 120 new target products. The frozen agent hit **475/480**, compared with **145/480** for the baseline." },
+      { title: "Which optimizations mattered", description: "My algorithm teammates implemented output gating, constraint fingerprint matching, a combination bonus, and rules derived from public data. I disabled each module in turn and compared the same agent under identical test conditions.", items: ["**Output gating** controls how many ranked products the agent shows each turn. On the same 480 new-product conversations, turning it off increased hits **from 475 to 477**, but mean reciprocal rank (MRR) fell **from 0.900 to 0.704**. We kept the gate in the submission configuration because target products ranked higher overall with it enabled.","**Constraint fingerprint matching** checks whether a candidate product satisfies a group of user constraints together. On the same new-product conversations, disabling it reduced hits **from 475 to 473** and lowered MRR **from 0.900 to 0.882**.","The **combination bonus and rules derived from public data** had smaller effects in their respective tests. Disabling the combination bonus left the official public-set hit count unchanged. With the tested public-data-derived rules disabled, the new-product test still recorded **475 hits**, and Technical Score fell by only about **0.0007**."] },
+      { title: "Where the agent still fell short", description: "I also led a separate language stress test. The agent hit **25** of 240 conversations with the original wording. When we rephrased the requests while keeping the shopping requirements the same, hits fell to **0**, and candidate recall dropped **from 39.2% to 9.2%**. Changes in wording caused many target products to be missed before reranking. The next priority is to improve how the agent recognizes different expressions and retrieves relevant candidates." },
+    ],
+  },
+  zh: {
+    title: 'Shopping Copilot｜从评测结果到提交决策',
+    sections: [
+      { title: "我的职责", description: "作为 Shopping Copilot 的评测负责人，我设计了基线对照和消融实验，冻结了待测版本与输入，并沿候选召回、重排和推荐输出三个阶段，排查目标商品为什么没有出现，或为什么出现得太晚。" },
+      { title: "评测发现", description: "在官方公开集的 200 条会话中，冻结版 Agent 命中 **200/200**，官方弱基线命中 **25/200**，Technical Score 从 **0.1067 提升到 0.9543**。为了进一步检验对新商品的表现，我用同一官方评测器测试了团队自建的 480 条会话，覆盖 120 个新目标商品。冻结版命中 **475/480**，弱基线命中 **145/480**。" },
+      { title: "哪些优化起了作用", description: "算法队友实现了输出门控、约束指纹匹配、组合加分和公开数据派生规则。我逐项关闭这些模块，比较同一个 Agent 在相同测试条件下的表现。", items: ["**输出门控**决定每轮展示多少件已经排好序的商品。在同一组 480 条新商品会话中，关闭门控后，命中数从 **475 增至 477**，但 MRR 从 **0.900 降至 0.704**。考虑到开启门控时目标商品整体排得更靠前，我们在提交配置中保留了它。","**约束指纹匹配**检查候选商品是否同时满足用户的一组条件。在同一组新商品会话中，关闭它后，命中数从 **475 降至 473**，MRR 从 **0.900 降至 0.882**。","**组合加分和公开数据派生规则**在各自的测试中影响较小。关闭组合加分后，官方公开集的命中数不变；关闭受测的公开数据派生规则后，新商品测试仍命中 **475 条**，Technical Score 仅下降约 **0.0007**。"] },
+      { title: "还存在哪些不足", description: "我另外负责了一组独立的语言压力测试。240 条会话使用原始措辞时命中 **25 条**；保持购物需求不变、换一种说法后，命中数降到 **0**，候选召回率也从 **39.2% 降至 9.2%**。这表明措辞变化会让许多目标商品在进入重排前就被漏掉。下一步应优先改善 Agent 对不同表达方式的识别和召回。" },
+    ],
+  },
+}
+
+function CaseText({ text }: { text: string }) {
+  return <>{text.split('**').map((part, index) =>
+    index % 2 ? <strong key={index}>{part}</strong> : part,
+  )}</>
+}
+
 function Arrow() {
   return <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg>
 }
@@ -100,6 +127,17 @@ export function LandingPage({ onExplore }: { onExplore: () => void }) {
     <section className="landing-hero">
       <div className="hero-copy"><h1>{language === 'zh' ? <><span>Shopping Copilot</span><span>评测仪表盘</span></> : <>Shopping Copilot<br/>Evaluation Dashboard</>}</h1><p className="hero-meta">TikTok TechJam 2026 · Shopping Copilot</p><p className="hero-intro">{t.intro}</p></div>
       <ScoreCard language={language}/>
+    </section>
+
+    <section className="landing-role landing-section" aria-labelledby="case-study-title">
+      <div><h2 id="case-study-title">{caseStudy[language].title}</h2></div>
+      <div>{caseStudy[language].sections.map(({ title, description, items }) => (
+        <article key={title}>
+          <h3>{title}</h3>
+          <p><CaseText text={description}/></p>
+          {items && <ul>{items.map(item => <li key={item}><CaseText text={item}/></li>)}</ul>}
+        </article>
+      ))}</div>
     </section>
 
     <section className="landing-role landing-section">
